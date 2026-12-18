@@ -6,89 +6,314 @@
 <title>Kamikaze Drones — моя игра</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  body {
-    font-family: 'Segoe UI', Arial, sans-serif;
-    background: #0a0e17;
-    color: #e0e6f0;
-    line-height: 1.6;
+
+  :root {
+    --red: #ff3b3b;
+    --red-glow: rgba(255, 59, 59, 0.6);
+    --yellow: #ffcc00;
+    --bg: #070a12;
+    --card: rgba(20, 26, 38, 0.75);
+    --border: rgba(255, 255, 255, 0.08);
   }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, Arial, sans-serif;
+    background: var(--bg);
+    color: #e0e6f0;
+    line-height: 1.7;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Живой фон: сетка + мягкие цветные пятна */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(circle at 15% 20%, rgba(255, 59, 59, 0.12), transparent 40%),
+      radial-gradient(circle at 85% 70%, rgba(43, 108, 255, 0.12), transparent 40%),
+      linear-gradient(rgba(255,59,59,0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,59,59,0.035) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+    animation: gridMove 14s linear infinite;
+    pointer-events: none;
+    z-index: 0;
+  }
+  @keyframes gridMove {
+    from { background-position: 0 0, 0 0, 0 0, 0 0; }
+    to   { background-position: 0 0, 0 0, 40px 40px, 40px 40px; }
+  }
+
+  header, .multiplayer-banner, .container, footer {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* === ШАПКА === */
   header {
-    background: linear-gradient(135deg, #1a1f2e, #0f1420);
-    padding: 60px 20px;
+    background:
+      radial-gradient(ellipse at top, rgba(255, 59, 59, 0.18), transparent 60%),
+      linear-gradient(180deg, #10141f 0%, #070a12 100%);
+    padding: 90px 20px 70px;
     text-align: center;
-    border-bottom: 3px solid #ff3b3b;
+    border-bottom: 1px solid rgba(255, 59, 59, 0.35);
+    position: relative;
+  }
+  header::after {
+    content: "";
+    position: absolute;
+    bottom: -2px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 180px;
+    height: 4px;
+    background: var(--red);
+    border-radius: 4px;
+    box-shadow: 0 0 25px var(--red), 0 0 60px var(--red-glow);
   }
   header h1 {
-    font-size: 3rem;
-    letter-spacing: 4px;
+    font-size: clamp(2.2rem, 7vw, 4.2rem);
+    letter-spacing: 6px;
     text-transform: uppercase;
-    color: #ff3b3b;
-    text-shadow: 0 0 20px rgba(255,59,59,0.6);
+    font-weight: 900;
+    color: #fff;
+    text-shadow:
+      0 0 15px var(--red),
+      0 0 35px var(--red-glow),
+      0 0 70px rgba(255, 0, 0, 0.4);
+    animation: titleGlow 2.8s ease-in-out infinite alternate;
+  }
+  @keyframes titleGlow {
+    from {
+      text-shadow: 0 0 15px var(--red), 0 0 35px var(--red-glow), 0 0 70px rgba(255,0,0,0.4);
+    }
+    to {
+      text-shadow: 0 0 25px var(--red), 0 0 55px var(--red), 0 0 100px rgba(255,0,0,0.6);
+    }
   }
   header p {
-    margin-top: 15px;
-    font-size: 1.2rem;
-    color: #8a94a8;
+    margin-top: 18px;
+    font-size: 1.25rem;
+    color: #9aa4b8;
+    letter-spacing: 0.5px;
   }
+
+  /* === ПЛАШКА МУЛЬТИПЛЕЕРА === */
+  .multiplayer-banner {
+    position: relative;
+    overflow: hidden;
+    text-align: center;
+    padding: 28px 15px;
+    background: linear-gradient(270deg, #2a0a3a, #3a1a5a, #1a0a2a, #2a0a3a);
+    background-size: 300% 300%;
+    animation: bgShift 6s ease infinite;
+    border-top: 2px solid var(--yellow);
+    border-bottom: 2px solid var(--yellow);
+    box-shadow:
+      0 0 35px rgba(255,204,0,0.3),
+      inset 0 0 45px rgba(255,204,0,0.1),
+      0 0 90px rgba(255,0,128,0.12);
+  }
+  @keyframes bgShift {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  .multiplayer-banner::before {
+    content: "";
+    position: absolute;
+    top: 0; left: -100%;
+    width: 60%; height: 100%;
+    background: linear-gradient(120deg, transparent, rgba(255,255,255,0.28), transparent);
+    animation: shine 3s infinite linear;
+  }
+  @keyframes shine {
+    0% { left: -100%; }
+    100% { left: 150%; }
+  }
+  .multiplayer-banner::after {
+    content: "";
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: repeating-linear-gradient(
+      45deg,transparent,
+      transparent 15px,
+      rgba(255,204,0,0.05) 15px,
+      rgba(255,204,0,0.05) 30px
+    );
+    animation: stripes 3s linear infinite;
+    pointer-events: none;
+  }
+  @keyframes stripes {
+    from { background-position: 0 0; }
+    to   { background-position: 60px 0; }
+  }
+  .multiplayer-banner p {
+    position: relative;
+    z-index: 2;
+    font-size: clamp(1.2rem, 4vw, 1.8rem);
+    font-weight: 900;
+    letter-spacing: 3px;
+    color: var(--yellow);
+    text-shadow:
+      0 0 10px var(--yellow),
+      0 0 25px #ff9900,
+      0 0 50px #ff6600,
+      0 0 80px #ff3300;
+    margin: 0;
+    animation:
+      glow 1.8s ease-in-out infinite alternate,
+      float 3s ease-in-out infinite;
+  }
+  @keyframes glow {
+    from { text-shadow: 0 0 10px var(--yellow), 0 0 25px #ff9900, 0 0 50px #ff6600, 0 0 80px #ff3300; }
+    to   { text-shadow: 0 0 20px #ffe066, 0 0 45px var(--yellow), 0 0 80px #ff8800, 0 0 120px #ff2200; }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+  }
+
+  .drone-icon {
+    display: inline-block;
+    font-size: 2rem;
+    vertical-align: middle;
+    margin: 0 8px;
+    filter: drop-shadow(0 0 8px rgba(255, 204, 0, 0.8));
+    animation: fly 2.5s ease-in-out infinite;
+  }
+  .drone-icon.right { animation-delay: 0.5s; }
+  @keyframes fly {
+    0%, 100% { transform: translateX(0) rotate(0deg); }
+    25% { transform: translateX(8px) rotate(8deg); }
+    75% { transform: translateX(-8px) rotate(-8deg); }
+  }
+
+  .warning-tape {
+    display: inline-block;
+    margin-top: 14px;
+    padding: 6px 24px;
+    font-size: 0.9rem;
+    font-weight: 900;
+    letter-spacing: 2px;
+    color: var(--yellow);
+    background: #1a0a2a;
+    border: 2px solid var(--yellow);
+    border-radius: 6px;
+    box-shadow: 0 0 15px rgba(255,204,0,0.6);
+    text-shadow: 0 0 10px rgba(255,204,0,0.8);
+    animation: tapePulse 1.5s ease-in-out infinite;
+  }
+  @keyframes tapePulse {
+    0%, 100% { box-shadow: 0 0 15px rgba(255,204,0,0.6); }
+    50% { box-shadow: 0 0 30px rgba(255,204,0,1); }
+  }
+
+  /* === КОНТЕНТ === */
   .container {
-    max-width: 1000px;
+    max-width: 1050px;
     margin: 0 auto;
-    padding: 50px 20px;
+    padding: 70px 20px;
   }
   section {
-    margin-bottom: 50px;
+    margin-bottom: 60px;
+    animation: fadeUp 0.8s ease both;
   }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(25px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
   h2 {
-    font-size: 1.8rem;
-    margin-bottom: 20px;
-    color: #ff3b3b;
-    border-left: 4px solid #ff3b3b;
-    padding-left: 15px;
+    font-size: 1.9rem;
+    margin-bottom: 22px;
+    color: #fff;
+    border-left: 4px solid var(--red);
+    padding-left: 16px;
+    text-shadow: 0 0 15px rgba(255,59,59,0.5);
   }
+
+  p { color: #b8c0d0; font-size: 1.05rem; }
+
   .features {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-    gap: 20px;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 22px;
   }
   .card {
-    background: #141a26;
-    border: 1px solid #232b3d;
-    border-radius: 10px;
-    padding: 25px;
-    transition: transform 0.2s, border-color 0.2s;
+    background: var(--card);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 3px;
+    background: linear-gradient(90deg, transparent, var(--red), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
   }
   .card:hover {
-    transform: translateY(-5px);
-    border-color: #ff3b3b;
+    transform: translateY(-8px);
+    border-color: rgba(255,59,59,0.6);
+    box-shadow: 0 0 30px rgba(255,59,59,0.25), 0 12px 30px rgba(0,0,0,0.4);
   }
+  .card:hover::before { opacity: 1; }
   .card h3 {
     color: #ff6b6b;
     margin-bottom: 10px;
+    font-size: 1.2rem;
   }
+  .card p { color: #a8b0c0; }
+
+  /* === КНОПКА === */
   .btn {
     display: inline-block;
-    background: #2b6cff;
+    background: linear-gradient(135deg, #2b6cff, #6a3dff);
     color: #fff;
-    padding: 15px 40px;
-    border-radius: 8px;
+    padding: 16px 46px;
+    border-radius: 12px;
     text-decoration: none;
-    font-weight: bold;
-    font-size: 1.1rem;
-    transition: background 0.2s, box-shadow 0.2s;
+    font-weight: 800;
+    font-size: 1.15rem;
+    letter-spacing: 0.5px;
+    transition: transform 0.25s, box-shadow 0.25s;
+    box-shadow: 0 0 25px rgba(43,108,255,0.5);animation: btnPulse 2.5s ease-in-out infinite;
   }
   .btn:hover {
-    background: #4a82ff;
-    box-shadow: 0 0 25px rgba(43,108,255,0.5);
+    transform: scale(1.06);
+    box-shadow: 0 0 45px rgba(43,108,255,0.9), 0 0 80px rgba(106,61,255,0.5);
+    animation-play-state: paused;
   }
+  @keyframes btnPulse {
+    0%, 100% { box-shadow: 0 0 25px rgba(43,108,255,0.5); }
+    50% { box-shadow: 0 0 40px rgba(43,108,255,0.85), 0 0 70px rgba(106,61,255,0.4); }
+  }
+
   footer {
     text-align: center;
-    padding: 30px;
+    padding: 35px 20px;
     color: #5a6478;
-    border-top: 1px solid #232b3d;
+    border-top: 1px solid rgba(255,255,255,0.06);
     font-size: 0.9rem;
+    background: rgba(10, 14, 23, 0.6);
   }
+
   @media (max-width: 600px) {
-    header h1 { font-size: 2rem; }
+    header { padding: 65px 15px 50px; }
+    .multiplayer-banner p { letter-spacing: 1px; }
+    .drone-icon { font-size: 1.5rem; }
+    .btn { padding: 14px 30px; font-size: 1rem; }
   }
 </style>
 </head>
@@ -98,6 +323,15 @@
   <h1>Kamikaze Drones</h1>
   <p>Управляй дроном. Лети в цель. Не жалей себя.</p>
 </header>
+
+<div class="multiplayer-banner">
+  <p>
+    <span class="drone-icon">🛸</span>
+    СКОРО МУЛЬТИПЛЕЕР!
+    <span class="drone-icon right">🛸</span>
+  </p>
+  <div class="warning-tape">⚠ В РАЗРАБОТКЕ ⚠</div>
+</div>
 
 <div class="container">
 
@@ -129,8 +363,8 @@
   </section>
 
   <section style="text-align:center;">
-    <h2 style="border:none; padding:0;">Готов к вылету?</h2>
-    <p style="margin-bottom:25px; color:#8a94a8;">Скачай игру для Windows и проверь свою точность.</p>
+    <h2 style="border:none; padding:0; text-align:center;">Готов к вылету?</h2>
+    <p style="margin-bottom:28px;">Скачай игру для Windows и проверь свою точность.</p>
     <a href="https://github.com/donik9037829df/fpv-game/releases/download/v1.0/main.exe" class="btn">🖥 Скачать для Windows (EXE, 45 МБ)</a>
   </section>
 
